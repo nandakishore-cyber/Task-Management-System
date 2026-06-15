@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Task Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="brand-mark">TF</div>
+        <span class="brand-name">TaskFlow</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Categories</p>
+        <ul id="categoryList" class="category-list">
+          <li class="category-item active" data-category="all">
+            <span class="cat-icon">⬡</span>
+            <span class="cat-name">All Tasks</span>
+            <span class="cat-badge" id="badge-all">0</span>
+          </li>
+          <li class="category-item" data-category="Work">
+            <span class="cat-icon">💼</span>
+            <span class="cat-name">Work</span>
+            <span class="cat-badge" id="badge-Work">0</span>
+          </li>
+          <li class="category-item" data-category="Personal">
+            <span class="cat-icon">👤</span>
+            <span class="cat-name">Personal</span>
+            <span class="cat-badge" id="badge-Personal">0</span>
+          </li>
+          <li class="category-item" data-category="Health">
+            <span class="cat-icon">❤️</span>
+            <span class="cat-name">Health</span>
+            <span class="cat-badge" id="badge-Health">0</span>
+          </li>
+          <li class="category-item" data-category="Learning">
+            <span class="cat-icon">📚</span>
+            <span class="cat-name">Learning</span>
+            <span class="cat-badge" id="badge-Learning">0</span>
+          </li>
+          <li class="category-item" data-category="Finance">
+            <span class="cat-icon">💰</span>
+            <span class="cat-name">Finance</span>
+            <span class="cat-badge" id="badge-Finance">0</span>
+          </li>
+          <li class="category-item" data-category="Other">
+            <span class="cat-icon">📌</span>
+            <span class="cat-name">Other</span>
+            <span class="cat-badge" id="badge-Other">0</span>
+          </li>
+        </ul>
+
+        <p class="nav-label" style="margin-top:24px;">Quick Stats</p>
+        <div class="sidebar-stats">
+          <div class="sstat">
+            <span class="sstat-val" id="sOverdue">0</span>
+            <span class="sstat-label">Overdue</span>
+          </div>
+          <div class="sstat">
+            <span class="sstat-val accent" id="sDueToday">0</span>
+            <span class="sstat-label">Due Today</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+        <button class="icon-btn" id="exportBtn" title="Export tasks as CSV">⬇ Export</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <header class="top-bar">
+        <button class="hamburger" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+        <div class="top-bar-title">
+          <h1 id="pageTitle">All Tasks</h1>
+          <p id="pageSubtitle">Manage your tasks and stay on track.</p>
+        </div>
+        <div class="top-bar-actions">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="searchInput" placeholder="Search tasks… (Ctrl+K)" />
+          </div>
+          <button class="primary-btn pulse" id="openFormBtn">+ New Task</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- STATS ROW -->
+        <section class="stats-row">
+          <div class="stat-chip">
+            <span class="stat-val" id="totalCount">0</span>
+            <span class="stat-lbl">Total</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-val warn" id="pendingCount">0</span>
+            <span class="stat-lbl">Pending</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-val ok" id="completedCount">0</span>
+            <span class="stat-lbl">Completed</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-val danger" id="overdueCount">0</span>
+            <span class="stat-lbl">Overdue</span>
+          </div>
+        </section>
+
+        <!-- FILTER + SORT BAR -->
+        <section class="toolbar glass-card">
+          <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="pending">Pending</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+            <button class="filter-btn danger-filter" data-filter="overdue">Overdue</button>
+          </div>
+          <div class="sort-group">
+            <label for="sortSelect">Sort</label>
+            <select id="sortSelect">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="due-asc">Due Date ↑</option>
+              <option value="due-desc">Due Date ↓</option>
+              <option value="priority">Priority</option>
+              <option value="alpha">A → Z</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- TASK LIST -->
+        <section class="tasks-panel glass-card">
+          <div id="tasksContainer" class="tasks-container"></div>
+          <div class="progress-footer">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <span class="progress-label" id="progressLabel">0% complete</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- TASK FORM MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal glass-card" id="taskModal">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Task</h2>
+        <button class="close-btn" id="closeModal">✕</button>
+      </div>
+      <form id="taskForm">
+        <div class="form-group">
+          <label for="taskTitle">Task Title <span class="req">*</span></label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?" required />
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" rows="3" placeholder="Add details, context, or notes…"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="Low">🟢 Low</option>
+              <option value="Medium" selected>🟡 Medium</option>
+              <option value="High">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskCategory">Category</label>
+            <select id="taskCategory">
+              <option value="Work">💼 Work</option>
+              <option value="Personal">👤 Personal</option>
+              <option value="Health">❤️ Health</option>
+              <option value="Learning">📚 Learning</option>
+              <option value="Finance">💰 Finance</option>
+              <option value="Other">📌 Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDueDate">Due Date <span class="req">*</span></label>
+          <input type="date" id="taskDueDate" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelBtn">Cancel</button>
+          <button type="submit" class="primary-btn" id="addTaskBtn">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- KEYBOARD SHORTCUT HINT -->
+  <div class="shortcut-hint" id="shortcutHint">
+    <span><kbd>Ctrl</kbd><kbd>K</kbd> Search</span>
+    <span><kbd>Ctrl</kbd><kbd>N</kbd> New Task</span>
+    <span><kbd>Esc</kbd> Close</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
